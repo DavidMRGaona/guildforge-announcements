@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Announcements\Filament\Resources;
 
+use App\Application\Services\TimezoneServiceInterface;
 use App\Domain\Content\ValueObjects\EditorImageFolder;
 use App\Filament\Actions\RowDetailsAction;
 use App\Filament\Forms\Components\MediaLibraryPicker;
@@ -67,6 +68,8 @@ class AnnouncementResource extends BaseResource
 
     protected static ?int $navigationSort = 10;
 
+    protected static ?string $recordTitleAttribute = 'title';
+
     public static function getNavigationGroup(): string
     {
         return PanelNavigationGroup::Communication->getLabel();
@@ -85,6 +88,33 @@ class AnnouncementResource extends BaseResource
     public static function getPluralModelLabel(): string
     {
         return __('announcements::announcements.model.plural');
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public static function getGlobalSearchResultDetails(Model $record): array
+    {
+        if (! $record instanceof AnnouncementModel) {
+            return [];
+        }
+
+        $timezone = app(TimezoneServiceInterface::class);
+        $details = [
+            __('announcements::announcements.fields.is_active') => $record->is_active
+                ? __('announcements::announcements.search.active')
+                : __('announcements::announcements.search.inactive'),
+        ];
+
+        if ($record->starts_at !== null) {
+            $details[__('announcements::announcements.fields.starts_at')] = $timezone->format($record->starts_at);
+        }
+
+        if ($record->ends_at !== null) {
+            $details[__('announcements::announcements.fields.ends_at')] = $timezone->format($record->ends_at);
+        }
+
+        return $details;
     }
 
     public static function form(Schema $schema): Schema

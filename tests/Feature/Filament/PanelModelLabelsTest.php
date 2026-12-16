@@ -102,13 +102,13 @@ final class PanelModelLabelsTest extends ModuleTestCase
     public static function deleteHeadings(): array
     {
         return [
-            'es' => ['es', 'Borrar anuncio'],
-            'en' => ['en', 'Delete announcement'],
+            'es' => ['es', 'Borrar Cierre por vacaciones'],
+            'en' => ['en', 'Delete Cierre por vacaciones'],
         ];
     }
 
     #[DataProvider('deleteHeadings')]
-    public function test_deleting_an_announcement_keeps_the_singular_in_lowercase(string $locale, string $heading): void
+    public function test_deleting_an_announcement_names_it_by_its_title(string $locale, string $heading): void
     {
         $this->app->setLocale($locale);
         $announcement = AnnouncementModel::create([
@@ -128,7 +128,7 @@ final class PanelModelLabelsTest extends ModuleTestCase
     }
 
     #[DataProvider('deleteHeadings')]
-    public function test_deleting_from_the_table_keeps_the_singular_in_lowercase(string $locale, string $heading): void
+    public function test_deleting_from_the_table_names_the_record_by_its_title(string $locale, string $heading): void
     {
         $this->app->setLocale($locale);
         $announcement = AnnouncementModel::create([
