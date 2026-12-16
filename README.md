@@ -19,7 +19,7 @@ Anuncios para la web pública de GuildForge. Se crean en el panel de administrac
 
 ## Requisitos
 
-- GuildForge core `^3.90` (contrato de consentimiento con `whenConsentDecided()`, ajustes en el clúster «Configuración», avisos en la campana, imágenes del editor, biblioteca de medios con miniaturas que cada fuente declara y usos ocultos, base de conocimiento, rol de socio configurable, fechas en UTC)
+- GuildForge core `^3.106.0` (analítica de uso con `trackUsage()`, contrato de consentimiento con `whenConsentDecided()`, ajustes en el clúster «Configuración», avisos en la campana, imágenes del editor, biblioteca de medios con miniaturas que cada fuente declara y usos ocultos, base de conocimiento, rol de socio configurable, fechas en UTC)
 - PHP >= 8.5, Laravel >= 13, Filament 5
 
 El core rechaza el módulo si no se cumplen (`module.json` → `requires`).
@@ -146,6 +146,21 @@ Contadores anónimos (announcements#69): tabla `announcements_popup_metrics` (`i
 - «Vista previa» (`PopupPreviewAction`, cabecera de crear y editar, solo con el formato `popup`): un modal del panel con la forma, la imagen, el título, el contenido (saneado con el mismo saneador que el guardado) y el botón (solo si el enlace es válido) del formulario tal cual está, guardado o no. El botón no es un enlace: se muestra a dónde iría. Es un dibujo hecho por el panel, no el componente Vue del sitio: no ejecuta disparadores ni frecuencia, no cuenta ni guarda memoria.
 
 **Lo que sigue siendo posible**: como la ruta es pública y los contadores son anónimos, nada impide que alguien los infle o los desvirtúe. Con los límites, una dirección puede sumar a lo sumo unos 30 eventos por minuto (5 por ventana y evento); con varias direcciones, o un cliente que reenvíe peticiones, cualquier número. Tampoco se puede distinguir una visita real de un script que cuente `shown`, ni una persona que abre muchas pestañas. Por eso las cifras son orientativas (para comparar ventanas y ver tendencias), no una auditoría. Cuando una ventana se retira y vuelve a abrirse en la misma página (el banner de cookies vuelve a preguntar), `shown` se cuenta una sola vez.
+
+### Analítica de uso
+
+*Core ≥ 3.106.0 (core#943, #987).* El módulo declara sus eventos con `registerUsageEvents()` (`AnnouncementsUsageEvents`). Solo llevan opciones cerradas: nunca el id, el título ni el texto de un anuncio, ni la etiqueta o la dirección del botón de una ventana. No se envía nada con la analítica apagada, con «no rastrear» ni durante una impersonación.
+
+| Evento | Origen | Cuándo | Propiedad |
+|---|---|---|---|
+| `announcements.popup.shown` | servidor | al contarse una ventana mostrada | `shape` (`centered` o `corner`) |
+| `announcements.popup.dismissed` | servidor | al contarse una ventana cerrada | `shape` |
+| `announcements.popup.clicked` | servidor | al contarse un clic en su botón (`action_clicked`) | `shape` |
+| `announcements.announcement.viewed` | navegador | la primera vez que una pestaña dibuja un anuncio del banner | `placement` (una de las seis posiciones) |
+| `announcements.banner.dismissed` | navegador | al cerrar un anuncio del banner | `placement` |
+
+- Las tres de la ventana se lanzan en `PopupMetricService::record()`, justo después de sumar el contador del módulo y solo si la métrica se cuenta. No en `PopupViewController` (la memoria de las cuentas), para no contar dos veces.
+- `viewed` se envía desde `AnnouncementBanner.vue` solo si el banner está activo y hay un anuncio dibujado. Cada anuncio cuenta una vez por pestaña: los ids ya contados se guardan en el `sessionStorage` de la pestaña (`guildforge_viewed_announcements`) y no salen de ella. Si el almacenamiento falla no se envía nada, para no repetir el recuento. El id se guarda justo antes de llamar a `trackUsage()`: en una página que no se mide, o con «No rastrear», el anuncio no se cuenta después en esa pestaña. Es un infraconteo aceptado. `trackUsage()` solo se llama al dibujar un anuncio y al pulsar cerrar, nunca al desmontar el componente. La rotación solo cuenta un anuncio que la pestaña aún no había contado.
 
 ### Avisos en la campana
 

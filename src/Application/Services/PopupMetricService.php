@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Modules\Announcements\Application\Services;
 
+use App\Application\Analytics\Services\UsagePublisherInterface;
 use App\Application\Services\TimezoneServiceInterface;
+use Modules\Announcements\Application\Analytics\AnnouncementsUsageEvents;
 use Modules\Announcements\Application\DTOs\AnnouncementResponseDTO;
 use Modules\Announcements\Application\DTOs\PopupMetricsSummaryDTO;
 use Modules\Announcements\Domain\Enums\AnnouncementFormat;
@@ -18,6 +20,7 @@ final readonly class PopupMetricService implements PopupMetricServiceInterface
         private AnnouncementServiceInterface $announcements,
         private PopupMetricRepositoryInterface $metrics,
         private TimezoneServiceInterface $timezone,
+        private UsagePublisherInterface $usage,
     ) {}
 
     public function record(?object $user, string $announcementId, PopupMetric $metric): bool
@@ -33,6 +36,13 @@ final readonly class PopupMetricService implements PopupMetricServiceInterface
             $metric,
             $this->timezone->today()->format('Y-m-d'),
         );
+
+        $shape = $announcement->popup['shape'] ?? null;
+
+        // Only the shape travels: never the window's id, title, button label or address
+        if (is_string($shape)) {
+            $this->usage->record(AnnouncementsUsageEvents::popupEvent($metric), ['shape' => $shape]);
+        }
 
         return true;
     }
