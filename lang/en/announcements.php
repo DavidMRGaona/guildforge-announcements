@@ -122,13 +122,13 @@ return [
         'format' => 'Format',
     ],
 
-    // Placeholders
     // Panel search (announcements#84)
     'search' => [
         'active' => 'Yes',
         'inactive' => 'No',
     ],
 
+    // Placeholders
     'placeholders' => [
         'title' => 'Announcement title',
         'content' => 'Write the announcement content...',

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Modules\Announcements\Tests\Feature\Filament;
 
-use App\Application\Services\TimezoneServiceInterface;
 use Carbon\CarbonImmutable;
 use Filament\GlobalSearch\GlobalSearchResult;
 use Illuminate\Contracts\Support\Htmlable;
@@ -46,18 +45,19 @@ final class PanelSearchTest extends ModuleTestCase
 
     public function test_an_announcement_is_found_by_its_title_with_its_state_and_dates(): void
     {
+        // 10:00 UTC is 12:00 in Madrid in August: a raw ->format() would show 10:00
+        config(['app.display_timezone' => 'Europe/Madrid']);
         $startsAt = CarbonImmutable::parse('2026-08-01 10:00:00', 'UTC');
         $endsAt = CarbonImmutable::parse('2026-08-31 22:30:00', 'UTC');
         $this->announcement('Cierre por vacaciones', true, $startsAt, $endsAt);
 
-        $timezone = app(TimezoneServiceInterface::class);
         $result = $this->only($this->search('vacaciones'));
 
         $this->assertSame('Cierre por vacaciones', $this->title($result));
         $this->assertSame([
             __('announcements::announcements.fields.is_active') => __('announcements::announcements.search.active'),
-            __('announcements::announcements.fields.starts_at') => $timezone->format($startsAt),
-            __('announcements::announcements.fields.ends_at') => $timezone->format($endsAt),
+            __('announcements::announcements.fields.starts_at') => '01/08/2026 12:00',
+            __('announcements::announcements.fields.ends_at') => '01/09/2026 00:30',
         ], $result->details);
     }
 
