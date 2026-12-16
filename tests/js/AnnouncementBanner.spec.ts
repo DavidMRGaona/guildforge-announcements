@@ -191,8 +191,7 @@ describe('AnnouncementBanner usage', () => {
 
         await wrapper.get('[aria-label="Cerrar anuncios"]').trigger('click');
         expect(trackUsage).toHaveBeenCalledTimes(2);
-        expect(
-            vi.mocked(trackUsage).mock.calls.every(([name]) => name === 'announcements.banner.dismissed')
-        ).toBe(true);
+        const names = vi.mocked(trackUsage).mock.calls.map(([name]) => name);
+        expect(names).toEqual(['announcements.banner.dismissed', 'announcements.banner.dismissed']);
     });
 });
