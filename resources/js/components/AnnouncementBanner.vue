@@ -2,6 +2,7 @@
 import { ChevronLeft, ChevronRight, X } from '@lucide/vue';
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { trackUsage } from '@/utils/analytics';
 import { stripHtml } from '../utils/stripHtml';
 import type {
     Announcement,
@@ -46,6 +47,32 @@ function getStoredDismissedIds(): Set<string> {
         // Ignore localStorage errors
     }
     return new Set();
+}
+
+const VIEWED_KEY = 'guildforge_viewed_announcements';
+
+/**
+ * Counts an announcement the first time this tab draws it (announcements#83). The ids of the ones
+ * already counted stay in the tab's own storage and never leave it: only the place travels. If the
+ * storage cannot be read or written nothing is sent, so a blocked storage never repeats the count.
+ */
+function trackViewedOnce(id: string): void {
+    try {
+        const stored = window.sessionStorage.getItem(VIEWED_KEY);
+        const parsed: unknown = stored ? JSON.parse(stored) : [];
+        const ids = new Set<string>(Array.isArray(parsed) ? parsed.map(String) : []);
+
+        if (ids.has(id)) {
+            return;
+        }
+
+        ids.add(id);
+        window.sessionStorage.setItem(VIEWED_KEY, JSON.stringify(Array.from(ids)));
+    } catch {
+        return;
+    }
+
+    trackUsage('announcements.announcement.viewed', { placement: props.slotPosition });
 }
 
 const currentIndex = ref(0);
@@ -107,6 +134,7 @@ function goToAnnouncement(index: number): void {
 function dismissCurrent(): void {
     if (currentAnnouncement.value && currentAnnouncement.value.is_dismissible) {
         const id = currentAnnouncement.value.id;
+        trackUsage('announcements.banner.dismissed', { placement: props.slotPosition });
         dismissedIds.value.add(id);
         saveDismissedIds();
         emit('dismiss', id);
@@ -172,6 +200,20 @@ function hasCustomColors(announcement: Announcement | null): boolean {
     if (!announcement) return false;
     return Boolean(announcement.background_color || announcement.text_color);
 }
+
+// Only what is really drawn counts: visible, the banner on and an announcement to show
+watch(
+    () =>
+        isVisible.value && mergedSettings.value.show_banner
+            ? (currentAnnouncement.value?.id ?? null)
+            : null,
+    (id) => {
+        if (id !== null) {
+            trackViewedOnce(id);
+        }
+    },
+    { immediate: true }
+);
 
 watch(
     () => visibleAnnouncements.value.length,

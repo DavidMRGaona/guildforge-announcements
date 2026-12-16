@@ -147,6 +147,21 @@ Contadores anónimos (announcements#69): tabla `announcements_popup_metrics` (`i
 
 **Lo que sigue siendo posible**: como la ruta es pública y los contadores son anónimos, nada impide que alguien los infle o los desvirtúe. Con los límites, una dirección puede sumar a lo sumo unos 30 eventos por minuto (5 por ventana y evento); con varias direcciones, o un cliente que reenvíe peticiones, cualquier número. Tampoco se puede distinguir una visita real de un script que cuente `shown`, ni una persona que abre muchas pestañas. Por eso las cifras son orientativas (para comparar ventanas y ver tendencias), no una auditoría. Cuando una ventana se retira y vuelve a abrirse en la misma página (el banner de cookies vuelve a preguntar), `shown` se cuenta una sola vez.
 
+### Analítica de uso
+
+*Core ≥ 3.105.0 (core#943).* El módulo declara sus eventos con `registerUsageEvents()` (`AnnouncementsUsageEvents`). Solo llevan opciones cerradas: nunca el id, el título ni el texto de un anuncio, ni la etiqueta o la dirección del botón de una ventana. No se envía nada con la analítica apagada, con «no rastrear» ni durante una impersonación.
+
+| Evento | Origen | Cuándo | Propiedad |
+|---|---|---|---|
+| `announcements.popup.shown` | servidor | al contarse una ventana mostrada | `shape` (`centered` o `corner`) |
+| `announcements.popup.dismissed` | servidor | al contarse una ventana cerrada | `shape` |
+| `announcements.popup.clicked` | servidor | al contarse un clic en su botón (`action_clicked`) | `shape` |
+| `announcements.announcement.viewed` | navegador | la primera vez que una pestaña dibuja un anuncio del banner | `placement` (una de las seis posiciones) |
+| `announcements.banner.dismissed` | navegador | al cerrar un anuncio del banner | `placement` |
+
+- Las tres de la ventana se lanzan en `PopupMetricService::record()`, justo después de sumar el contador del módulo y solo si la métrica se cuenta. No en `PopupViewController` (la memoria de las cuentas), para no contar dos veces.
+- `viewed` se envía desde `AnnouncementBanner.vue` solo si el banner está activo y hay un anuncio dibujado. Cada anuncio cuenta una vez por pestaña: los ids ya contados se guardan en el `sessionStorage` de la pestaña (`guildforge_viewed_announcements`) y no salen de ella. Si el almacenamiento falla no se envía nada, para no repetir el recuento. La rotación solo cuenta un anuncio que la pestaña aún no había contado.
+
 ### Avisos en la campana
 
 Cuando un anuncio empieza a salir en la web por primera vez, cada cuenta que puede verlo recibe un aviso en la campana del core: «Nuevo anuncio: <título>», con el texto del anuncio y un enlace a la portada, donde sale la banda. Nunca se manda por correo.

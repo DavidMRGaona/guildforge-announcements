@@ -1,7 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { trackUsage } from '@/utils/analytics';
 import AnnouncementBanner from '../../resources/js/components/AnnouncementBanner.vue';
 import type { Announcement } from '../../resources/js/types/announcement';
+
+vi.mock('@/utils/analytics', () => ({ trackUsage: vi.fn() }));
 
 function announcement(id: string, overrides: Partial<Announcement> = {}): Announcement {
     return {
@@ -44,5 +47,111 @@ describe('AnnouncementBanner accessible names', () => {
         const labels = wrapper.findAll('button').map((button) => button.attributes('aria-label'));
 
         expect(labels).toEqual(['Cerrar anuncios']);
+    });
+});
+
+describe('AnnouncementBanner usage', () => {
+    beforeEach(() => {
+        vi.mocked(trackUsage).mockClear();
+        window.sessionStorage.clear();
+        vi.useRealTimers();
+    });
+
+    afterEach(() => {
+        vi.restoreAllMocks();
+        vi.useRealTimers();
+    });
+
+    it('sends the placement once per announcement, never its id', () => {
+        mountBanner([announcement('a')]);
+
+        expect(trackUsage).toHaveBeenCalledTimes(1);
+        expect(trackUsage).toHaveBeenCalledWith('announcements.announcement.viewed', {
+            placement: 'before-header',
+        });
+    });
+
+    it('takes the placement from the slot it is drawn in', () => {
+        const wrapper = mount(AnnouncementBanner, {
+            props: {
+                announcements: [announcement('a', { position: 'after-footer' })],
+                slotPosition: 'after-footer',
+                settings: { auto_rotate: false },
+            },
+            global: { stubs: { Transition: false } },
+        });
+
+        expect(wrapper.exists()).toBe(true);
+        expect(trackUsage).toHaveBeenCalledWith('announcements.announcement.viewed', {
+            placement: 'after-footer',
+        });
+    });
+
+    it('does not count again an announcement already counted in this tab', () => {
+        mountBanner([announcement('a')]);
+        mountBanner([announcement('a')]);
+
+        expect(trackUsage).toHaveBeenCalledTimes(1);
+    });
+
+    it('counts the next announcement of a rotation once and not the one it comes back to', async () => {
+        const wrapper = mountBanner([announcement('a'), announcement('b')]);
+        expect(trackUsage).toHaveBeenCalledTimes(1);
+
+        await wrapper.get('[aria-label="Anuncio siguiente"]').trigger('click');
+        expect(trackUsage).toHaveBeenCalledTimes(2);
+
+        await wrapper.get('[aria-label="Anuncio siguiente"]').trigger('click');
+        await wrapper.get('[aria-label="Anuncio siguiente"]').trigger('click');
+        expect(trackUsage).toHaveBeenCalledTimes(2);
+    });
+
+    it('sends nothing with the banner turned off', () => {
+        mount(AnnouncementBanner, {
+            props: { announcements: [announcement('a')], settings: { show_banner: false } },
+            global: { stubs: { Transition: false } },
+        });
+
+        expect(trackUsage).not.toHaveBeenCalled();
+    });
+
+    it('sends nothing when there is nothing to draw', () => {
+        mountBanner([]);
+        mountBanner([announcement('p', { format: 'popup' })]);
+        mountBanner([announcement('o', { position: 'after-footer' })]);
+
+        expect(trackUsage).not.toHaveBeenCalled();
+    });
+
+    it('sends nothing when the storage of the tab cannot be read', () => {
+        vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+            throw new Error('blocked');
+        });
+
+        mountBanner([announcement('a')]);
+
+        expect(trackUsage).not.toHaveBeenCalled();
+    });
+
+    it('sends nothing when the storage of the tab cannot be written', () => {
+        vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+            throw new Error('full');
+        });
+
+        mountBanner([announcement('a')]);
+
+        expect(trackUsage).not.toHaveBeenCalled();
+    });
+
+    it('sends the placement when the banner is closed', async () => {
+        const wrapper = mountBanner([announcement('a')]);
+        vi.mocked(trackUsage).mockClear();
+
+        await wrapper.get('[aria-label="Cerrar anuncios"]').trigger('click');
+
+        expect(trackUsage).toHaveBeenCalledTimes(1);
+        expect(trackUsage).toHaveBeenCalledWith('announcements.banner.dismissed', {
+            placement: 'before-header',
+        });
     });
 });

@@ -8,6 +8,7 @@ use App\Application\Content\Contracts\EditorTextSourceInterface;
 use App\Application\Mail\DTOs\MailCategoryDTO;
 use App\Application\Media\Contracts\MediaUsageSourceInterface;
 use App\Application\Modules\DTOs\NavigationItemDTO;
+use App\Application\Analytics\DTOs\UsageEventDefinitionDTO;
 use App\Application\Modules\DTOs\PermissionDTO;
 use App\Application\Modules\DTOs\SlotRegistrationDTO;
 use App\Domain\Events\UserAnonymized;
@@ -21,6 +22,7 @@ use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Event;
 use Inertia\Inertia;
+use Modules\Announcements\Application\Analytics\AnnouncementsUsageEvents;
 use Modules\Announcements\Application\Services\AnnouncementService;
 use Modules\Announcements\Application\Services\AnnouncementServiceInterface;
 use Modules\Announcements\Application\Services\PopupMetricService;
@@ -185,6 +187,16 @@ final class AnnouncementsServiceProvider extends ModuleServiceProvider
         AnnouncementModel::created($image->saved(...));
         AnnouncementModel::updated($whenImageChanges->saved(...));
         AnnouncementModel::deleted($image->deleted(...));
+    }
+
+    /**
+     * What the module reports to the usage analytics (core >= 3.105, core#943).
+     *
+     * @return list<UsageEventDefinitionDTO>
+     */
+    public function registerUsageEvents(): array
+    {
+        return AnnouncementsUsageEvents::definitions();
     }
 
     /**
