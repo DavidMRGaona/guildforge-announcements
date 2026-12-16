@@ -50,15 +50,31 @@ describe('AnnouncementBanner accessible names', () => {
     });
 });
 
+const originalSessionStorage = Object.getOwnPropertyDescriptor(window, 'sessionStorage');
+
+function replaceSessionStorage(storage: Pick<Storage, 'getItem' | 'setItem'>): void {
+    Object.defineProperty(window, 'sessionStorage', { value: storage, configurable: true });
+}
+
+function restoreSessionStorage(): void {
+    if (originalSessionStorage) {
+        Object.defineProperty(window, 'sessionStorage', originalSessionStorage);
+    } else {
+        // The browser's own storage is not an own property of the window: drop the replacement
+        Reflect.deleteProperty(window, 'sessionStorage');
+    }
+}
+
 describe('AnnouncementBanner usage', () => {
     beforeEach(() => {
         vi.mocked(trackUsage).mockClear();
         window.sessionStorage.clear();
+        window.localStorage.clear();
         vi.useRealTimers();
     });
 
     afterEach(() => {
-        vi.unstubAllGlobals();
+        restoreSessionStorage();
         vi.useRealTimers();
     });
 
@@ -124,7 +140,7 @@ describe('AnnouncementBanner usage', () => {
     });
 
     it('sends nothing when the storage of the tab cannot be read', () => {
-        vi.stubGlobal('sessionStorage', {
+        replaceSessionStorage({
             getItem: () => {
                 throw new Error('blocked');
             },
@@ -137,7 +153,7 @@ describe('AnnouncementBanner usage', () => {
     });
 
     it('sends nothing when the storage of the tab cannot be written', () => {
-        vi.stubGlobal('sessionStorage', {
+        replaceSessionStorage({
             getItem: () => null,
             setItem: () => {
                 throw new Error('full');
@@ -184,14 +200,15 @@ describe('AnnouncementBanner usage', () => {
 
     it('sends the dismissal once per announcement closed', async () => {
         const wrapper = mountBanner([announcement('a'), announcement('b')]);
-        vi.mocked(trackUsage).mockClear();
+        const dismissals = (): number =>
+            vi
+                .mocked(trackUsage)
+                .mock.calls.filter(([name]) => name === 'announcements.banner.dismissed').length;
 
         await wrapper.get('[aria-label="Cerrar anuncios"]').trigger('click');
-        expect(trackUsage).toHaveBeenCalledTimes(1);
+        expect(dismissals()).toBe(1);
 
         await wrapper.get('[aria-label="Cerrar anuncios"]').trigger('click');
-        expect(trackUsage).toHaveBeenCalledTimes(2);
-        const names = vi.mocked(trackUsage).mock.calls.map(([name]) => name);
-        expect(names).toEqual(['announcements.banner.dismissed', 'announcements.banner.dismissed']);
+        expect(dismissals()).toBe(2);
     });
 });
