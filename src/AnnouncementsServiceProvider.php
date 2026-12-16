@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Modules\Announcements;
 
+use App\Application\Analytics\DTOs\UsageEventDefinitionDTO;
 use App\Application\Content\Contracts\EditorTextSourceInterface;
 use App\Application\Mail\DTOs\MailCategoryDTO;
 use App\Application\Media\Contracts\MediaUsageSourceInterface;
 use App\Application\Modules\DTOs\NavigationItemDTO;
-use App\Application\Analytics\DTOs\UsageEventDefinitionDTO;
 use App\Application\Modules\DTOs\PermissionDTO;
 use App\Application\Modules\DTOs\SlotRegistrationDTO;
 use App\Domain\Events\UserAnonymized;

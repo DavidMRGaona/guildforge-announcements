@@ -58,7 +58,7 @@ describe('AnnouncementBanner usage', () => {
     });
 
     afterEach(() => {
-        vi.restoreAllMocks();
+        vi.unstubAllGlobals();
         vi.useRealTimers();
     });
 
@@ -124,8 +124,11 @@ describe('AnnouncementBanner usage', () => {
     });
 
     it('sends nothing when the storage of the tab cannot be read', () => {
-        vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
-            throw new Error('blocked');
+        vi.stubGlobal('sessionStorage', {
+            getItem: () => {
+                throw new Error('blocked');
+            },
+            setItem: () => undefined,
         });
 
         mountBanner([announcement('a')]);
@@ -134,8 +137,11 @@ describe('AnnouncementBanner usage', () => {
     });
 
     it('sends nothing when the storage of the tab cannot be written', () => {
-        vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
-            throw new Error('full');
+        vi.stubGlobal('sessionStorage', {
+            getItem: () => null,
+            setItem: () => {
+                throw new Error('full');
+            },
         });
 
         mountBanner([announcement('a')]);
