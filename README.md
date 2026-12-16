@@ -19,7 +19,7 @@ Anuncios para la web pública de GuildForge. Se crean en el panel de administrac
 
 ## Requisitos
 
-- GuildForge core `^3.90` (contrato de consentimiento con `whenConsentDecided()`, ajustes en el clúster «Configuración», avisos en la campana, imágenes del editor, biblioteca de medios con miniaturas que cada fuente declara y usos ocultos, base de conocimiento, rol de socio configurable, fechas en UTC)
+- GuildForge core `^3.106.0` (analítica de uso con `trackUsage()`, contrato de consentimiento con `whenConsentDecided()`, ajustes en el clúster «Configuración», avisos en la campana, imágenes del editor, biblioteca de medios con miniaturas que cada fuente declara y usos ocultos, base de conocimiento, rol de socio configurable, fechas en UTC)
 - PHP >= 8.5, Laravel >= 13, Filament 5
 
 El core rechaza el módulo si no se cumplen (`module.json` → `requires`).
@@ -149,7 +149,7 @@ Contadores anónimos (announcements#69): tabla `announcements_popup_metrics` (`i
 
 ### Analítica de uso
 
-*Core ≥ 3.105.0 (core#943).* El módulo declara sus eventos con `registerUsageEvents()` (`AnnouncementsUsageEvents`). Solo llevan opciones cerradas: nunca el id, el título ni el texto de un anuncio, ni la etiqueta o la dirección del botón de una ventana. No se envía nada con la analítica apagada, con «no rastrear» ni durante una impersonación.
+*Core ≥ 3.106.0 (core#943, #987).* El módulo declara sus eventos con `registerUsageEvents()` (`AnnouncementsUsageEvents`). Solo llevan opciones cerradas: nunca el id, el título ni el texto de un anuncio, ni la etiqueta o la dirección del botón de una ventana. No se envía nada con la analítica apagada, con «no rastrear» ni durante una impersonación.
 
 | Evento | Origen | Cuándo | Propiedad |
 |---|---|---|---|
@@ -160,7 +160,7 @@ Contadores anónimos (announcements#69): tabla `announcements_popup_metrics` (`i
 | `announcements.banner.dismissed` | navegador | al cerrar un anuncio del banner | `placement` |
 
 - Las tres de la ventana se lanzan en `PopupMetricService::record()`, justo después de sumar el contador del módulo y solo si la métrica se cuenta. No en `PopupViewController` (la memoria de las cuentas), para no contar dos veces.
-- `viewed` se envía desde `AnnouncementBanner.vue` solo si el banner está activo y hay un anuncio dibujado. Cada anuncio cuenta una vez por pestaña: los ids ya contados se guardan en el `sessionStorage` de la pestaña (`guildforge_viewed_announcements`) y no salen de ella. Si el almacenamiento falla no se envía nada, para no repetir el recuento. La rotación solo cuenta un anuncio que la pestaña aún no había contado.
+- `viewed` se envía desde `AnnouncementBanner.vue` solo si el banner está activo y hay un anuncio dibujado. Cada anuncio cuenta una vez por pestaña: los ids ya contados se guardan en el `sessionStorage` de la pestaña (`guildforge_viewed_announcements`) y no salen de ella. Si el almacenamiento falla no se envía nada, para no repetir el recuento. El id se guarda justo antes de llamar a `trackUsage()`: en una página que no se mide, o con «No rastrear», el anuncio no se cuenta después en esa pestaña. Es un infraconteo aceptado. `trackUsage()` solo se llama al dibujar un anuncio y al pulsar cerrar, nunca al desmontar el componente. La rotación solo cuenta un anuncio que la pestaña aún no había contado.
 
 ### Avisos en la campana
 
