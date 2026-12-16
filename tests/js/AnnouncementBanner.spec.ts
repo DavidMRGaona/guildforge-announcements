@@ -160,4 +160,39 @@ describe('AnnouncementBanner usage', () => {
             placement: 'before-header',
         });
     });
+
+    it('counts an announcement once even when two banners in different slots share the tab', () => {
+        const list = [
+            announcement('a', { position: 'before-header' }),
+            announcement('b', { position: 'after-footer' }),
+        ];
+        const props = { announcements: list, settings: { auto_rotate: false } };
+        const global = { stubs: { Transition: false } };
+
+        mount(AnnouncementBanner, { props: { ...props, slotPosition: 'before-header' }, global });
+        mount(AnnouncementBanner, { props: { ...props, slotPosition: 'after-footer' }, global });
+        mount(AnnouncementBanner, { props: { ...props, slotPosition: 'before-header' }, global });
+
+        expect(trackUsage).toHaveBeenCalledTimes(2);
+        expect(trackUsage).toHaveBeenCalledWith('announcements.announcement.viewed', {
+            placement: 'before-header',
+        });
+        expect(trackUsage).toHaveBeenCalledWith('announcements.announcement.viewed', {
+            placement: 'after-footer',
+        });
+    });
+
+    it('sends the dismissal once per announcement closed', async () => {
+        const wrapper = mountBanner([announcement('a'), announcement('b')]);
+        vi.mocked(trackUsage).mockClear();
+
+        await wrapper.get('[aria-label="Cerrar anuncios"]').trigger('click');
+        expect(trackUsage).toHaveBeenCalledTimes(1);
+
+        await wrapper.get('[aria-label="Cerrar anuncios"]').trigger('click');
+        expect(trackUsage).toHaveBeenCalledTimes(2);
+        expect(
+            vi.mocked(trackUsage).mock.calls.every(([name]) => name === 'announcements.banner.dismissed')
+        ).toBe(true);
+    });
 });

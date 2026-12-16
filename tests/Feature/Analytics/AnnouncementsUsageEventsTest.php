@@ -4,8 +4,13 @@ declare(strict_types=1);
 
 namespace Modules\Announcements\Tests\Feature\Analytics;
 
+use App\Application\Impersonation\Services\ImpersonationContextInterface;
+use App\Domain\Analytics\Enums\UsageEventSource;
+use App\Domain\Impersonation\Enums\ImpersonationMode;
 use App\Infrastructure\Persistence\Eloquent\Models\UserModel;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Modules\Announcements\AnnouncementsServiceProvider;
+use Modules\Announcements\Application\Analytics\AnnouncementsUsageEvents;
 use Modules\Announcements\Infrastructure\Persistence\Eloquent\Models\AnnouncementModel;
 use Tests\Support\Analytics\FakeUsagePublisher;
 use Tests\Support\Analytics\InteractsWithUsageEvents;
@@ -44,6 +49,20 @@ final class AnnouncementsUsageEventsTest extends ModuleTestCase
         $this->assertUsageEventsAreValid(new AnnouncementsServiceProvider($this->app));
     }
 
+    public function test_the_browser_events_are_declared_as_browser_and_the_popup_ones_as_server(): void
+    {
+        $sources = [];
+        foreach (AnnouncementsUsageEvents::definitions() as $definition) {
+            $sources[$definition->name] = $definition->source;
+        }
+
+        $this->assertSame(UsageEventSource::Browser, $sources['announcements.announcement.viewed']);
+        $this->assertSame(UsageEventSource::Browser, $sources['announcements.banner.dismissed']);
+        $this->assertSame(UsageEventSource::Server, $sources['announcements.popup.shown']);
+        $this->assertSame(UsageEventSource::Server, $sources['announcements.popup.dismissed']);
+        $this->assertSame(UsageEventSource::Server, $sources['announcements.popup.clicked']);
+    }
+
     public function test_showing_a_window_records_its_shape(): void
     {
         $popup = $this->popup('corner');
@@ -80,7 +99,7 @@ final class AnnouncementsUsageEventsTest extends ModuleTestCase
         $this->usage->assertNothingRecorded();
     }
 
-    public function test_the_notices_of_signed_in_accounts_record_nothing(): void
+    public function test_the_popup_view_controller_records_nothing(): void
     {
         $popup = $this->popup('centered');
         $user = UserModel::factory()->create();
@@ -89,6 +108,56 @@ final class AnnouncementsUsageEventsTest extends ModuleTestCase
         $this->actingAs($user)->postJson("/anuncios/ventanas/{$popup->id}/cerrada")->assertNoContent();
 
         $this->usage->assertNothingRecorded();
+    }
+
+    public function test_nothing_is_recorded_during_an_impersonation(): void
+    {
+        $popup = $this->popup('centered');
+        $this->app->instance(ImpersonationContextInterface::class, new class implements ImpersonationContextInterface
+        {
+            public function isActive(): bool
+            {
+                return true;
+            }
+
+            public function impersonator(): ?Authenticatable
+            {
+                return null;
+            }
+
+            public function target(): ?Authenticatable
+            {
+                return null;
+            }
+
+            public function mode(): ImpersonationMode
+            {
+                return ImpersonationMode::Simulate;
+            }
+        });
+
+        $this->actingAs(UserModel::factory()->create())->postJson($this->url($popup, 'shown'))->assertNoContent();
+
+        $this->usage->assertNothingRecorded();
+    }
+
+    public function test_an_announcement_that_is_not_a_window_records_nothing(): void
+    {
+        $banner = $this->popup('centered', ['format' => 'banner']);
+
+        $this->postJson($this->url($banner, 'shown'))->assertNotFound();
+
+        $this->usage->assertNothingRecorded();
+    }
+
+    public function test_every_counted_post_records_one_event(): void
+    {
+        $popup = $this->popup('corner');
+
+        $this->postJson($this->url($popup, 'shown'))->assertNoContent();
+        $this->postJson($this->url($popup, 'shown'))->assertNoContent();
+
+        $this->usage->assertRecorded('announcements.popup.shown', ['shape' => 'corner'], 2);
     }
 
     private function url(AnnouncementModel $popup, string $metric): string
