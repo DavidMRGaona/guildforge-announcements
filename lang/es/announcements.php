@@ -123,6 +123,12 @@ return [
     ],
 
     // Placeholders
+    // Panel search (announcements#84)
+    'search' => [
+        'active' => 'Sí',
+        'inactive' => 'No',
+    ],
+
     'placeholders' => [
         'title' => 'Título del anuncio',
         'content' => 'Escribe el contenido del anuncio...',
