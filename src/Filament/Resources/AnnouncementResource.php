@@ -10,6 +10,7 @@ use App\Filament\Actions\RowDetailsAction;
 use App\Filament\Forms\Components\MediaLibraryPicker;
 use App\Filament\Forms\RichEditor\EditorImages;
 use App\Filament\Resources\BaseResource;
+use App\Filament\Support\HexColours;
 use App\Filament\Support\PanelNavigationGroup;
 use BackedEnum;
 use Closure;
@@ -211,11 +212,15 @@ class AnnouncementResource extends BaseResource
                     ->schema([
                         ColorPicker::make('background_color')
                             ->label(__('announcements::announcements.fields.background_color'))
-                            ->helperText(__('announcements::announcements.fields.background_color_help')),
+                            ->helperText(__('announcements::announcements.fields.background_color_help'))
+                            ->tap(HexColours::only(...))
+                            ->mutateDehydratedStateUsing(self::blankAsNone(...)),
 
                         ColorPicker::make('text_color')
                             ->label(__('announcements::announcements.fields.text_color'))
-                            ->helperText(__('announcements::announcements.fields.text_color_help')),
+                            ->helperText(__('announcements::announcements.fields.text_color_help'))
+                            ->tap(HexColours::only(...))
+                            ->mutateDehydratedStateUsing(self::blankAsNone(...)),
                     ])
                     ->columns(2)
                     ->collapsed()
@@ -239,6 +244,14 @@ class AnnouncementResource extends BaseResource
                     ->columns(2)
                     ->collapsed(),
             ]);
+    }
+
+    /**
+     * The site takes any text for a colour, and rules skip a blank one.
+     */
+    private static function blankAsNone(?string $state): ?string
+    {
+        return blank($state) ? null : $state;
     }
 
     /**

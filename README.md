@@ -19,7 +19,7 @@ Anuncios para la web pública de GuildForge. Se crean en el panel de administrac
 
 ## Requisitos
 
-- GuildForge core `^3.106.0` (analítica de uso con `trackUsage()`, contrato de consentimiento con `whenConsentDecided()`, ajustes en el clúster «Configuración», avisos en la campana, imágenes del editor, biblioteca de medios con miniaturas que cada fuente declara y usos ocultos, base de conocimiento, rol de socio configurable, fechas en UTC)
+- GuildForge core `^3.118.0` (campos de color hexadecimales, relleno `panel-fill`, analítica de uso con `trackUsage()`, contrato de consentimiento con `whenConsentDecided()`, ajustes en el clúster «Configuración», avisos en la campana, imágenes del editor, biblioteca de medios con miniaturas que cada fuente declara y usos ocultos, base de conocimiento, rol de socio configurable, fechas en UTC)
 - PHP >= 8.5, Laravel >= 13, Filament 5
 
 El core rechaza el módulo si no se cumplen (`module.json` → `requires`).
