@@ -101,13 +101,20 @@ final class AnnouncementPopupPreviewTest extends ModuleTestCase
         $this->assertStringNotContainsString('Pulsa', $html);
     }
 
-    public function test_the_button_colour_is_the_panel_colour_as_it_is(): void
+    public function test_the_button_is_filled_like_those_of_the_panel(): void
     {
-        $view = file_get_contents(dirname(__DIR__, 3).'/resources/views/filament/popup-preview.blade.php');
+        $html = $this->previewHtml($this->previewOf([
+            'title' => 'Hola',
+            'content' => '<p>x</p>',
+            'popup_action_label' => 'Pulsa',
+            'popup_action_url' => '/socios',
+        ]));
 
-        // Filament 5 colours are complete values: wrapping one in rgb() makes it invalid
-        $this->assertStringContainsString('background: var(--primary-600', (string) $view);
-        $this->assertStringNotContainsString('rgb(var(', (string) $view);
+        // The core chooses the shade and the text that can be read on it: none of its own here
+        $this->assertMatchesRegularExpression('/<span class="announcement-preview__button panel-fill">\s*Pulsa/', $html);
+        $this->assertSame(1, preg_match('/\.announcement-preview__button \{([^}]*)\}/', $html, $rule));
+        $this->assertStringNotContainsString('background', $rule[1]);
+        $this->assertStringNotContainsString('color:', $rule[1]);
     }
 
     public function test_the_preview_counts_nothing_and_remembers_nothing(): void

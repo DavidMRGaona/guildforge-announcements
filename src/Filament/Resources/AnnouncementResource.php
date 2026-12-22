@@ -10,6 +10,7 @@ use App\Filament\Actions\RowDetailsAction;
 use App\Filament\Forms\Components\MediaLibraryPicker;
 use App\Filament\Forms\RichEditor\EditorImages;
 use App\Filament\Resources\BaseResource;
+use App\Filament\Support\HexColours;
 use App\Filament\Support\PanelNavigationGroup;
 use BackedEnum;
 use Closure;
@@ -211,11 +212,13 @@ class AnnouncementResource extends BaseResource
                     ->schema([
                         ColorPicker::make('background_color')
                             ->label(__('announcements::announcements.fields.background_color'))
-                            ->helperText(__('announcements::announcements.fields.background_color_help')),
+                            ->helperText(__('announcements::announcements.fields.background_color_help'))
+                            ->tap(HexColours::only(...)),
 
                         ColorPicker::make('text_color')
                             ->label(__('announcements::announcements.fields.text_color'))
-                            ->helperText(__('announcements::announcements.fields.text_color_help')),
+                            ->helperText(__('announcements::announcements.fields.text_color_help'))
+                            ->tap(HexColours::only(...)),
                     ])
                     ->columns(2)
                     ->collapsed()
