@@ -14,8 +14,8 @@ use Tests\Support\Modules\InteractsWithModulePanel;
 use Tests\Support\Modules\ModuleTestCase;
 
 /**
- * The colours of a banner (announcements#89): one a browser does not understand left the banner with its
- * usual colours, and nobody knew why.
+ * The colours of a banner (announcements#89): one a browser does not understand left the banner without
+ * a background, and nobody knew why.
  */
 final class AnnouncementColoursTest extends ModuleTestCase
 {
@@ -70,10 +70,11 @@ final class AnnouncementColoursTest extends ModuleTestCase
         $this->assertSame('#FFFFFF', $announcement->text_color);
     }
 
-    public function test_they_can_be_left_empty_and_emptied(): void
+    #[DataProvider('empties')]
+    public function test_they_can_be_left_empty_and_emptied(?string $empty): void
     {
         Livewire::test(CreateAnnouncement::class)
-            ->fillForm(['title' => 'Aviso', 'content' => '<p>Texto</p>'])
+            ->fillForm(['title' => 'Aviso', 'content' => '<p>Texto</p>', 'background_color' => $empty, 'text_color' => $empty])
             ->call('create')
             ->assertHasNoFormErrors();
         $announcement = AnnouncementModel::query()->sole();
@@ -81,11 +82,33 @@ final class AnnouncementColoursTest extends ModuleTestCase
 
         $announcement->update(['background_color' => '#4C1D95', 'text_color' => '#FFFFFF']);
         Livewire::test(EditAnnouncement::class, ['record' => $announcement->getKey()])
-            ->fillForm(['background_color' => '', 'text_color' => ''])
+            ->fillForm(['background_color' => $empty, 'text_color' => $empty])
             ->call('save')
             ->assertHasNoFormErrors();
 
         $this->assertNull($announcement->refresh()->background_color);
         $this->assertNull($announcement->text_color);
+    }
+
+    /**
+     * @return iterable<string, array{string|null}>
+     */
+    public static function empties(): iterable
+    {
+        yield 'nothing' => [null];
+        yield 'no text' => [''];
+        // The site would take them for a colour and leave the banner without a background
+        yield 'only spaces' => ['   '];
+    }
+
+    public function test_a_colour_typed_before_choosing_the_window_does_not_stop_it(): void
+    {
+        Livewire::test(CreateAnnouncement::class)
+            ->fillForm(['title' => 'Aviso', 'content' => '<p>Texto</p>', 'background_color' => 'abc!'])
+            ->fillForm(['format' => 'popup'])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $this->assertNull(AnnouncementModel::query()->sole()->background_color);
     }
 }
