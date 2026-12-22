@@ -91,7 +91,7 @@ La imagen de una ventana **Solo socios** sale oculta en la biblioteca de medios 
 
 ## Ver cómo queda: la vista previa
 
-Pulsa **Vista previa** arriba, junto al título de la página, para ver la ventana con lo que hay ahora en el formulario, sin guardar. Enseña la forma, la imagen, el título, el contenido y el botón (que no es un enlace: debajo dice a dónde iría). Del bloque solo pone un marcador, «Aquí irá el bloque…», con su nombre: no lo ejecuta, así que no ves lo que dibujaría ni se envía nada. Es un dibujo de la ventana dentro del panel: no aplica los disparadores, las páginas ni la frecuencia, y no cuenta como una vista ni deja ningún recuerdo. El botón «Vista previa» solo sale con el formato **Ventana emergente**.
+Pulsa **Vista previa** arriba, junto al título de la página, para ver la ventana con lo que hay ahora en el formulario, sin guardar. Enseña la forma, la imagen, el título, el contenido y el botón (que no es un enlace: debajo dice a dónde iría). Del bloque solo pone un marcador, "Aquí irá el bloque…", con su nombre: no lo ejecuta, así que no ves lo que dibujaría ni se envía nada. Es un dibujo de la ventana dentro del panel: no aplica los disparadores, las páginas ni la frecuencia, y no cuenta como una vista ni deja ningún recuerdo. El botón "Vista previa" solo sale con el formato **Ventana emergente**.
 
 ## Ver si funciona: los resultados
 
@@ -111,7 +111,7 @@ Los días son los de la web, no los del servidor. Son contadores anónimos: guar
 
 - **Una ventana por página como mucho.** Si a la vez pueden salir varias, sale la de más **Prioridad**. Con la misma prioridad, la que empezó más tarde (su **Fecha de inicio** o, sin ella, cuándo se creó). Cada ventana sale como mucho una vez por visita.
 - **Nunca encima del banner de cookies.** La ventana espera a que la persona responda al banner. Si lo vuelve a abrir, la ventana se retira (o no llega a salir) y espera a la nueva respuesta para volver a contar sus disparadores.
-- **No avisa en la campana.** Las ventanas no mandan el aviso «Nuevo anuncio».
+- **No avisa en la campana.** Las ventanas no mandan el aviso "Nuevo anuncio".
 - **No sale en la lista de anuncios.** Las ventanas se abren en las páginas, no como tarjetas de anuncio.
 
 > [!WARNING]
