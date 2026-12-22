@@ -45,7 +45,7 @@ describe('popupMemory', () => {
             }
         });
 
-        it('never opens a window «once» again, also in a later visit', () => {
+        it('never opens a window "once" again, also in a later visit', () => {
             markShown('a', NOW - 400 * DAY);
             newVisit();
 
@@ -60,7 +60,7 @@ describe('popupMemory', () => {
             expect(readRecord('a')).toEqual({ shown: NOW - DAY, dismissed: NOW - DAY });
         });
 
-        it('opens a window «per session» in a new visit but not in the same', () => {
+        it('opens a window "per session" in a new visit but not in the same', () => {
             markShown('a', NOW - 60_000);
             expect(isDue('a', session, NOW)).toBe(false);
 
@@ -68,7 +68,7 @@ describe('popupMemory', () => {
             expect(isDue('a', session, NOW)).toBe(true);
         });
 
-        it('opens a window «every N days» when they have passed since it was shown', () => {
+        it('opens a window "every N days" when they have passed since it was shown', () => {
             markShown('a', NOW - 7 * DAY + 1);
             newVisit();
             expect(isDue('a', days(7), NOW)).toBe(false);

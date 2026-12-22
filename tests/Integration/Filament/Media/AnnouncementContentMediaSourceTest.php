@@ -148,7 +148,7 @@ final class AnnouncementContentMediaSourceTest extends ModuleTestCase
 
     public function test_a_pasted_url_of_another_folder_counts(): void
     {
-        $this->announcement('Torneo', '<p>El cartel: «'.self::BASE.'v12/guildforge/events/2026/11/cartel»&nbsp;ya está</p>');
+        $this->announcement('Torneo', '<p>El cartel: "'.self::BASE.'v12/guildforge/events/2026/11/cartel"&nbsp;ya está</p>');
 
         $this->assertTrue($this->source()->usesFile(new MediaFileId('events/2026/11/cartel')));
     }

@@ -34,7 +34,7 @@ return [
         'title' => 'Título',
         'content' => 'Contenido',
         'visibility' => 'Visibilidad',
-        'visibility_help' => '«Solo socios» lo ven únicamente los usuarios con el rol de socio elegido en Configuración del sitio → Autenticación. «Solo visitas sin sesión», quien no ha iniciado sesión.',
+        'visibility_help' => '"Solo socios" lo ven únicamente los usuarios con el rol de socio elegido en Configuración del sitio → Autenticación. "Solo visitas sin sesión", quien no ha iniciado sesión.',
         'position' => 'Posición',
         'priority' => 'Prioridad',
         'priority_help' => '1 (baja) a 10 (alta). Afecta el orden de visualización y el color predeterminado.',
@@ -50,7 +50,7 @@ return [
         'created_at' => 'Creado',
         'updated_at' => 'Actualizado',
         'format' => 'Formato',
-        'format_help' => 'Un banner sale como una franja en la posición elegida; una ventana emergente se abre encima de la página.',
+        'format_help' => 'Un banner sale como una franja en la posición elegida. Una ventana emergente se abre encima de la página.',
     ],
 
     // Visibility options
@@ -153,7 +153,7 @@ return [
     'popup' => [
         'shape' => [
             'label' => 'Forma',
-            'help' => 'La centrada tapa la página hasta que se cierra; la tarjeta sale abajo y deja seguir leyendo.',
+            'help' => 'La centrada tapa la página hasta que se cierra. La tarjeta sale abajo y deja seguir leyendo.',
             'centered' => 'Centrada',
             'corner' => 'Tarjeta en la esquina inferior',
         ],
@@ -164,8 +164,8 @@ return [
         'action_label' => 'Texto del botón',
         'action_label_help' => 'Opcional. Sin texto y enlace no sale el botón.',
         'action_url' => 'Enlace del botón',
-        'action_url_help' => 'Una dirección https o una ruta de la web que empiece por «/», como /eventos.',
-        'action_url_invalid' => 'El enlace tiene que ser una dirección https o una ruta de la web que empiece por «/».',
+        'action_url_help' => 'Una dirección https o una ruta de la web que empiece por "/", como /eventos.',
+        'action_url_invalid' => 'El enlace tiene que ser una dirección https o una ruta de la web que empiece por "/".',
         'trigger_delay' => 'Al cargar la página, tras unos segundos',
         'trigger_delay_help' => 'De 0 a 60 segundos. Con 0 se abre nada más cargar.',
         'trigger_scroll' => 'Al bajar por la página (%)',
@@ -178,7 +178,7 @@ return [
         'days' => 'días',
         'block' => [
             'label' => 'Bloque',
-            'help' => 'Opcional. Solo salen los que se pueden poner en una ventana y están disponibles ahora; el que ya tiene la ventana se conserva aunque su módulo no responda.',
+            'help' => 'Opcional. Solo salen los que se pueden poner en una ventana y están disponibles ahora. El que ya tiene la ventana se conserva aunque su módulo no responda.',
             'unavailable_suffix' => '(no disponible)',
             'none' => 'Sin bloque',
             'hide_when_unavailable' => 'Ocultar la ventana si el bloque no está disponible',
@@ -186,7 +186,7 @@ return [
         ],
         'frequency' => [
             'label' => 'Frecuencia',
-            'help' => 'Cada cuánto vuelve a salir a la misma persona. Abrirla y cerrarla cuentan como haberla visto. Quien tiene sesión no la ve de nuevo en otro dispositivo. «Una vez por sesión» cuenta por pestaña del navegador: vuelve a salir al abrir una pestaña nueva.',
+            'help' => 'Cada cuánto vuelve a salir a la misma persona. Abrirla y cerrarla cuentan como haberla visto. Quien tiene sesión no la ve de nuevo en otro dispositivo. "Una vez por sesión" cuenta por pestaña del navegador: vuelve a salir al abrir una pestaña nueva.',
             'once' => 'Una sola vez',
             'session' => 'Una vez por sesión (por pestaña)',
             'days' => 'Cada cierto número de días',
@@ -202,7 +202,7 @@ return [
         ],
         'paths' => 'Rutas',
         'paths_help' => 'Pulsa Intro tras cada una. Termina en * para incluir lo que hay debajo: /eventos* vale para /eventos y para cada evento.',
-        'paths_invalid' => 'Cada ruta empieza por «/», sin dominio ni «?», y solo puede llevar un «*» al final.',
+        'paths_invalid' => 'Cada ruta empieza por "/", sin dominio ni "?", y solo puede llevar un "*" al final.',
         'device' => [
             'label' => 'Dispositivo',
             'help' => 'Un móvil es una pantalla de menos de 768 px de ancho.',

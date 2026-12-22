@@ -17,7 +17,7 @@ Un anuncio se puede cambiar en cualquier momento, y los cambios se ven en la web
 
 En el menú lateral, abre **Comunicación** y elige **Anuncios**. La lista sale ordenada por **Prioridad**, de más a menos, y muestra si cada uno está **Activo**.
 
-Puedes filtrarla por **Formato** (**Banner** o **Ventana emergente**), por **Visibilidad**, por **Posición** y por **Estado** (**Activos** o **Inactivos**). En las ventanas, la **Posición** sale como «—». Las columnas de **Posición**, **Color de fondo**, las fechas y **Creado** están ocultas: puedes mostrarlas desde el selector de columnas de la tabla. En una pantalla estrecha la lista también oculta **Formato**, **Visibilidad** y **Prioridad** para que quepa la fila; ábrela para verlas.
+Puedes filtrarla por **Formato** (**Banner** o **Ventana emergente**), por **Visibilidad**, por **Posición** y por **Estado** (**Activos** o **Inactivos**). En las ventanas, la **Posición** sale como "—". Las columnas de **Posición**, **Color de fondo**, las fechas y **Creado** están ocultas: puedes mostrarlas desde el selector de columnas de la tabla. En una pantalla estrecha la lista también oculta **Formato**, **Visibilidad** y **Prioridad** para que quepa la fila. Ábrela para verlas.
 
 ## Cambiar un anuncio
 

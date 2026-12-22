@@ -38,7 +38,7 @@ Algunos anuncios se abren en una ventana encima de la página: en el centro, con
 
 ## Aviso en la campana
 
-Si tienes cuenta, cuando sale una banda nueva que puedes ver te llega también un aviso en la campana, con su texto. Al abrirlo vas a la portada, donde está la banda. Si salen varios seguidos antes de que los leas, se juntan en uno («3 anuncios nuevos»).
+Si tienes cuenta, cuando sale una banda nueva que puedes ver te llega también un aviso en la campana, con su texto. Al abrirlo vas a la portada, donde está la banda. Si salen varios seguidos antes de que los leas, se juntan en uno ("3 anuncios nuevos").
 
 Si no quieres estos avisos, apaga **Anuncios nuevos** en tus preferencias de avisos. La banda sigue saliendo igual.
 
