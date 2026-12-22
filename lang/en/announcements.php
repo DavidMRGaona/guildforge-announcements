@@ -50,7 +50,7 @@ return [
         'created_at' => 'Created',
         'updated_at' => 'Updated',
         'format' => 'Format',
-        'format_help' => 'A banner is a band in the chosen position; a popup window opens over the page.',
+        'format_help' => 'A banner is a band in the chosen position. A popup window opens over the page.',
     ],
 
     // Visibility options
@@ -153,7 +153,7 @@ return [
     'popup' => [
         'shape' => [
             'label' => 'Shape',
-            'help' => 'The centred one covers the page until it is closed; the card sits at the bottom and lets people keep reading.',
+            'help' => 'The centred one covers the page until it is closed. The card sits at the bottom and lets people keep reading.',
             'centered' => 'Centred',
             'corner' => 'Card in the bottom corner',
         ],
@@ -178,7 +178,7 @@ return [
         'days' => 'days',
         'block' => [
             'label' => 'Block',
-            'help' => 'Optional. Only the blocks that can go in a window and are available now are offered; the one the window already has is kept even if its module does not answer.',
+            'help' => 'Optional. Only the blocks that can go in a window and are available now are offered. The one the window already has is kept even if its module does not answer.',
             'unavailable_suffix' => '(unavailable)',
             'none' => 'No block',
             'hide_when_unavailable' => 'Hide the window if the block is not available',
@@ -186,7 +186,7 @@ return [
         ],
         'frequency' => [
             'label' => 'Frequency',
-            'help' => 'How often it comes back to the same person. Opening it and closing it both count as having seen it. Someone signed in does not see it again on another device. «Once per session» counts per browser tab: it comes back when a new tab is opened.',
+            'help' => 'How often it comes back to the same person. Opening it and closing it both count as having seen it. Someone signed in does not see it again on another device. "Once per session" counts per browser tab: it comes back when a new tab is opened.',
             'once' => 'Only once',
             'session' => 'Once per session (per tab)',
             'days' => 'Every few days',

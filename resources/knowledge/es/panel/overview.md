@@ -60,7 +60,7 @@ Cada posición tiene su propia banda: dos anuncios en posiciones distintas salen
 La **Prioridad** va de 1 (baja) a 10 (alta). Decide dos cosas:
 
 - **El orden**: en cada posición sale primero el de más prioridad.
-- **El color**, si no eliges uno propio: de 8 a 10, el color de error del tema; de 5 a 7, el de aviso; de 1 a 4, el de información.
+- **El color**, si no eliges uno propio: el color de error del tema de 8 a 10, el de aviso de 5 a 7 y el de información de 1 a 4.
 
 En **Estilo personalizado** puedes dar al anuncio su **Color de fondo** y su **Color de texto**, que mandan sobre el color de la prioridad.
 

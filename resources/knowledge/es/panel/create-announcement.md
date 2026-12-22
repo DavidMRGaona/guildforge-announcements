@@ -33,7 +33,7 @@ Vuelves a la lista de anuncios. La gente lo ve en cuanto carga otra página.
 
 ## Aviso en la campana
 
-Cuando un banner empieza a salir en la web, quien puede verlo y tiene cuenta recibe además un aviso en la campana, con el texto del anuncio. Si tiene **Fecha de inicio**, el aviso llega ese día. Se avisa una sola vez por anuncio: cambiarlo, desactivarlo y volver a activarlo no avisa otra vez. Tú no lo recibes, porque ya lo sabes, y quien apagó «Anuncios nuevos» en sus preferencias de avisos tampoco. Las ventanas emergentes y los anuncios **Solo visitas sin sesión** no avisan en la campana.
+Cuando un banner empieza a salir en la web, quien puede verlo y tiene cuenta recibe además un aviso en la campana, con el texto del anuncio. Si tiene **Fecha de inicio**, el aviso llega ese día. Se avisa una sola vez por anuncio: cambiarlo, desactivarlo y volver a activarlo no avisa otra vez. Tú no lo recibes, porque ya lo sabes, y quien apagó "Anuncios nuevos" en sus preferencias de avisos tampoco. Las ventanas emergentes y los anuncios **Solo visitas sin sesión** no avisan en la campana.
 
 > [!TIP]
 > Si cambias los colores, elige los dos. Con uno solo, el otro deja de salir de la prioridad y el texto puede no leerse bien sobre el fondo.
@@ -42,7 +42,7 @@ Cuando un banner empieza a salir en la web, quien puede verlo y tiene cuenta rec
 
 - **La fecha de fin no se acepta**: tiene que ser posterior a la **Fecha de inicio**.
 - **El anuncio no sale en la web**: comprueba que está **Activo**, que estás dentro de sus fechas y que tu cuenta entra en su **Visibilidad**. Si lo cerraste tú antes con la ✕, en tu navegador ya no sale. Comprueba también que **Mostrar banner** está activado en los ajustes del módulo.
-- **No lo ve alguien con «Solo socios»**: esa persona tiene que haber iniciado sesión y tener el rol {{association_role}}.
-- **Sus imágenes salen ocultas en la biblioteca de medios**: pasa con los anuncios **Solo socios**, para que quien revisa la biblioteca no lea por accidente lo que solo es para socios. El uso se llama «Anuncio solo para socios» y la imagen no se puede elegir para otra cosa. Si cambias la visibilidad a otra, vuelve a verse.
+- **No lo ve alguien con "Solo socios"**: esa persona tiene que haber iniciado sesión y tener el rol {{association_role}}.
+- **Sus imágenes salen ocultas en la biblioteca de medios**: pasa con los anuncios **Solo socios**, para que quien revisa la biblioteca no lea por accidente lo que solo es para socios. El uso se llama "Anuncio solo para socios" y la imagen no se puede elegir para otra cosa. Si cambias la visibilidad a otra, vuelve a verse.
 
 [[action:filament.admin.resources.announcements.create|Crear un anuncio]]
