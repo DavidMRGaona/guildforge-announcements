@@ -9,7 +9,9 @@ use App\Application\Services\UserServiceInterface;
 use App\Domain\PersonalData\PersonalDataErasureOutcome;
 use App\Domain\PersonalData\ValueObjects\PersonalDataSubject;
 use App\Infrastructure\Persistence\Eloquent\Models\UserModel;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Modules\Announcements\Domain\Repositories\PopupViewRepositoryInterface;
@@ -71,6 +73,26 @@ final class PopupViewsPersonalDataSourceTest extends PersonalDataSourceTestCase
             [__('announcements::personal_data.popup_views.fields.last_shown_at') => '16/01/2026 00:30'],
             $export->records[0]->fields,
         );
+    }
+
+    /** A title left empty would refuse the record, and with it the copy of every module */
+    public function test_an_announcement_deleted_while_the_copy_is_made_does_not_break_it(): void
+    {
+        $user = UserModel::factory()->create();
+        $popup = $this->popup();
+        $this->views()->recordShown((string) $user->id, AnnouncementId::fromString($popup->id), Carbon::now()->toDateTimeImmutable());
+        $deleted = false;
+        DB::listen(static function (QueryExecuted $query) use ($popup, &$deleted): void {
+            if (! $deleted && str_contains($query->sql, 'announcements_popup_views') && str_starts_with($query->sql, 'select')) {
+                $deleted = true;
+                $popup->delete();
+            }
+        });
+
+        $export = $this->personalDataSource()->exportFor(PersonalDataSubject::forAccount((string) $user->id));
+
+        $this->assertTrue($deleted);
+        $this->assertSame(['Hazte socio'], array_column($export->data['popup_views'], 'announcement_title'));
     }
 
     public function test_erasing_drops_the_rows_and_says_so(): void

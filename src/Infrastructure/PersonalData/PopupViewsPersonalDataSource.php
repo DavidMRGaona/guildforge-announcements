@@ -14,7 +14,6 @@ use App\Domain\PersonalData\PersonalDataLegalBasis;
 use App\Domain\PersonalData\ValueObjects\PersonalDataSubject;
 use Illuminate\Support\Carbon;
 use Modules\Announcements\Domain\Repositories\PopupViewRepositoryInterface;
-use Modules\Announcements\Infrastructure\Persistence\Eloquent\Models\AnnouncementModel;
 use Modules\Announcements\Infrastructure\Persistence\Eloquent\Models\PopupViewModel;
 
 /**
@@ -58,25 +57,23 @@ final readonly class PopupViewsPersonalDataSource implements PersonalDataSourceI
             return PersonalDataExportDTO::nothing();
         }
 
+        // One query: an announcement deleted meanwhile takes its view with it, never its title alone
         $views = PopupViewModel::query()
-            ->where('user_id', (string) $subject->userId())
-            ->orderBy('last_shown_at')
-            ->orderBy('announcement_id')
-            ->get();
+            ->join('announcements_announcements', 'announcements_announcements.id', '=', 'announcements_popup_views.announcement_id')
+            ->where('announcements_popup_views.user_id', (string) $subject->userId())
+            ->orderBy('announcements_popup_views.last_shown_at')
+            ->orderBy('announcements_popup_views.announcement_id')
+            ->get(['announcements_popup_views.*', 'announcements_announcements.title as announcement_title']);
 
         if ($views->isEmpty()) {
             return PersonalDataExportDTO::nothing();
         }
 
-        $titles = AnnouncementModel::query()
-            ->whereKey($views->pluck('announcement_id')->all())
-            ->pluck('title', 'id');
-
         $data = [];
         $records = [];
 
         foreach ($views as $view) {
-            $title = (string) $titles->get($view->announcement_id);
+            $title = (string) $view->getAttribute('announcement_title');
 
             $data[] = [
                 'announcement_id' => $view->announcement_id,
