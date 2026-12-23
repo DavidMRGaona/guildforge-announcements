@@ -72,7 +72,7 @@ final readonly class AnnouncementNoticeObserver
                 AnnounceAnnouncementJob::dispatch($id, $excluded)->delay($startsAt);
             } catch (Throwable $exception) {
                 // The announcement stands; only its notices are lost
-                Log::warning('The notice of an announcement could not be queued.', ['announcement_id' => $id, 'exception' => $exception->getMessage()]);
+                Log::warning('The notice of an announcement could not be queued.', ['announcement_id' => $id, 'exception' => $exception::class]);
             }
         });
     }
@@ -86,7 +86,7 @@ final readonly class AnnouncementNoticeObserver
                 $this->subjects->forgetSubject(AnnouncementPublishedNotification::SUBJECT_TYPE, $id);
             } catch (Throwable $exception) {
                 // The announcement is gone either way: only notices linking to the home page stay behind
-                Log::warning('The notices of a deleted announcement could not be forgotten.', ['announcement_id' => $id, 'exception' => $exception->getMessage()]);
+                Log::warning('The notices of a deleted announcement could not be forgotten.', ['announcement_id' => $id, 'exception' => $exception::class]);
             }
         });
     }
