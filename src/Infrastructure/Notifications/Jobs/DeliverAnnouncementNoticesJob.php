@@ -48,7 +48,7 @@ final class DeliverAnnouncementNoticesJob implements ShouldQueue
                 $channel->send($account, $notification);
             } catch (Throwable $exception) {
                 // One account that cannot be reached does not leave the rest of the batch without it
-                Log::warning('An announcement notice could not be delivered.', ['announcement_id' => $this->announcementId, 'user_id' => $account->id, 'exception' => $exception->getMessage()]);
+                Log::warning('An announcement notice could not be delivered.', ['announcement_id' => $this->announcementId, 'user_id' => $account->id, 'exception' => $exception::class]);
             }
         }
     }

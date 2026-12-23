@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace Modules\Announcements\Infrastructure\Persistence\Eloquent\Repositories;
 
+use App\Infrastructure\Persistence\Eloquent\Models\UserModel;
 use DateTimeImmutable;
-use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Modules\Announcements\Domain\Repositories\PopupViewRepositoryInterface;
 use Modules\Announcements\Domain\ValueObjects\AnnouncementId;
 use Modules\Announcements\Domain\ValueObjects\PopupView;
@@ -63,33 +64,32 @@ final class EloquentPopupViewRepository implements PopupViewRepositoryInterface
     }
 
     /**
-     * Two notices of the same account (a window opened and closed in two tabs) can reach the
-     * server together: the one that loses the race on the unique index applies its change to
-     * the row the other created.
+     * The account's row is taken first, as an erasure takes it: whichever comes second waits, so a
+     * report that arrives while the account leaves writes nothing back (announcements#88). It also
+     * puts two reports of one account in line (a window opened and closed in two tabs).
      *
      * @param  callable(PopupViewModel): void  $change
      */
     private function write(string $userId, AnnouncementId $announcementId, callable $change): void
     {
-        try {
-            $this->apply($userId, $announcementId, $change);
-        } catch (UniqueConstraintViolationException) {
-            // The row exists now: the second try updates it
-            $this->apply($userId, $announcementId, $change);
-        }
-    }
+        DB::transaction(static function () use ($userId, $announcementId, $change): void {
+            $account = UserModel::query()
+                ->whereKey($userId)
+                ->whereNull('anonymized_at')
+                ->lock('for no key update')
+                ->first(['id']);
 
-    /**
-     * @param  callable(PopupViewModel): void  $change
-     */
-    private function apply(string $userId, AnnouncementId $announcementId, callable $change): void
-    {
-        $view = PopupViewModel::query()->firstOrNew([
-            'user_id' => $userId,
-            'announcement_id' => $announcementId->value,
-        ]);
+            if (! $account instanceof UserModel) {
+                return;
+            }
 
-        $change($view);
-        $view->save();
+            $view = PopupViewModel::query()->firstOrNew([
+                'user_id' => $userId,
+                'announcement_id' => $announcementId->value,
+            ]);
+
+            $change($view);
+            $view->save();
+        });
     }
 }

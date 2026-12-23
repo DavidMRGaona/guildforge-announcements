@@ -11,7 +11,7 @@ use App\Application\Media\Contracts\MediaUsageSourceInterface;
 use App\Application\Modules\DTOs\NavigationItemDTO;
 use App\Application\Modules\DTOs\PermissionDTO;
 use App\Application\Modules\DTOs\SlotRegistrationDTO;
-use App\Domain\Events\UserAnonymized;
+use App\Application\PersonalData\Contracts\PersonalDataSourceInterface;
 use App\Filament\Support\PanelNavigationGroup;
 use App\Infrastructure\Media\Observers\RefreshMediaUsagesObserver;
 use App\Modules\ModuleServiceProvider;
@@ -20,7 +20,6 @@ use Filament\Resources\Resource as FilamentResource;
 use Filament\Schemas\Components\Component;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Event;
 use Inertia\Inertia;
 use Modules\Announcements\Application\Analytics\AnnouncementsUsageEvents;
 use Modules\Announcements\Application\Services\AnnouncementService;
@@ -44,11 +43,11 @@ use Modules\Announcements\Http\Support\PopupMetricLimits;
 use Modules\Announcements\Http\Support\SharedAnnouncements;
 use Modules\Announcements\Infrastructure\Content\AnnouncementContentTextSource;
 use Modules\Announcements\Infrastructure\Notifications\AnnouncementNoticeObserver;
-use Modules\Announcements\Infrastructure\Persistence\Eloquent\Listeners\ForgetPopupViewsOfAnonymizedAccount;
 use Modules\Announcements\Infrastructure\Persistence\Eloquent\Models\AnnouncementModel;
 use Modules\Announcements\Infrastructure\Persistence\Eloquent\Repositories\EloquentAnnouncementRepository;
 use Modules\Announcements\Infrastructure\Persistence\Eloquent\Repositories\EloquentPopupMetricRepository;
 use Modules\Announcements\Infrastructure\Persistence\Eloquent\Repositories\EloquentPopupViewRepository;
+use Modules\Announcements\Infrastructure\PersonalData\PopupViewsPersonalDataSource;
 use Modules\Announcements\Notifications\AnnouncementMailCategories;
 use Modules\Announcements\Policies\AnnouncementPolicy;
 
@@ -117,9 +116,6 @@ final class AnnouncementsServiceProvider extends ModuleServiceProvider
 
         // A new announcement is told in the bell once it is shown (announcements#63)
         AnnouncementModel::observe(AnnouncementNoticeObserver::class);
-
-        // An anonymized account keeps no memory of the windows it saw (the rows hold only ids)
-        Event::listen(UserAnonymized::class, ForgetPopupViewsOfAnonymizedAccount::class);
 
         if ($this->app->runningInConsole()) {
             $this->commands([PrunePopupMetricsCommand::class]);
@@ -215,6 +211,16 @@ final class AnnouncementsServiceProvider extends ModuleServiceProvider
     public function registerEditorTextSources(): array
     {
         return [AnnouncementContentTextSource::class];
+    }
+
+    /**
+     * What the module keeps about an account: the windows it saw (core#1055).
+     *
+     * @return list<class-string<PersonalDataSourceInterface>>
+     */
+    public function registerPersonalDataSources(): array
+    {
+        return [PopupViewsPersonalDataSource::class];
     }
 
     /**
