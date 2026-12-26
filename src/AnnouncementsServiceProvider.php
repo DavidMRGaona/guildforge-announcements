@@ -6,6 +6,7 @@ namespace Modules\Announcements;
 
 use App\Application\Analytics\DTOs\UsageEventDefinitionDTO;
 use App\Application\Content\Contracts\EditorTextSourceInterface;
+use App\Application\Legal\Contracts\PrivacyPolicyPiecesInterface;
 use App\Application\Mail\DTOs\MailCategoryDTO;
 use App\Application\Media\Contracts\MediaUsageSourceInterface;
 use App\Application\Modules\DTOs\NavigationItemDTO;
@@ -42,6 +43,7 @@ use Modules\Announcements\Filament\Support\PopupBlockCatalog;
 use Modules\Announcements\Http\Support\PopupMetricLimits;
 use Modules\Announcements\Http\Support\SharedAnnouncements;
 use Modules\Announcements\Infrastructure\Content\AnnouncementContentTextSource;
+use Modules\Announcements\Infrastructure\Legal\AnnouncementsPolicyPieces;
 use Modules\Announcements\Infrastructure\Notifications\AnnouncementNoticeObserver;
 use Modules\Announcements\Infrastructure\Persistence\Eloquent\Models\AnnouncementModel;
 use Modules\Announcements\Infrastructure\Persistence\Eloquent\Repositories\EloquentAnnouncementRepository;
@@ -221,6 +223,16 @@ final class AnnouncementsServiceProvider extends ModuleServiceProvider
     public function registerPersonalDataSources(): array
     {
         return [PopupViewsPersonalDataSource::class];
+    }
+
+    /**
+     * What the privacy policy says about the module (core >= 3.128, core#1278).
+     *
+     * @return array<class-string<PrivacyPolicyPiecesInterface>>
+     */
+    public function registerPrivacyPolicyPieces(): array
+    {
+        return [AnnouncementsPolicyPieces::class];
     }
 
     /**

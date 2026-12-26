@@ -19,7 +19,7 @@ Anuncios para la web pública de GuildForge. Se crean en el panel de administrac
 
 ## Requisitos
 
-- GuildForge core `^3.118.0` (campos de color hexadecimales, relleno `panel-fill`, analítica de uso con `trackUsage()`, contrato de consentimiento con `whenConsentDecided()`, ajustes en el clúster «Configuración», avisos en la campana, imágenes del editor, biblioteca de medios con miniaturas que cada fuente declara y usos ocultos, base de conocimiento, rol de socio configurable, fechas en UTC)
+- GuildForge core `^3.128.0` (textos de los módulos en la política de privacidad, campos de color hexadecimales, relleno `panel-fill`, analítica de uso con `trackUsage()`, contrato de consentimiento con `whenConsentDecided()`, ajustes en el clúster «Configuración», avisos en la campana, imágenes del editor, biblioteca de medios con miniaturas que cada fuente declara y usos ocultos, base de conocimiento, rol de socio configurable, fechas en UTC)
 - PHP >= 8.5, Laravel >= 13, Filament 5
 
 El core rechaza el módulo si no se cumplen (`module.json` → `requires`).
@@ -146,6 +146,10 @@ Contadores anónimos (announcements#69): tabla `announcements_popup_metrics` (`i
 - «Vista previa» (`PopupPreviewAction`, cabecera de crear y editar, solo con el formato `popup`): un modal del panel con la forma, la imagen, el título, el contenido (saneado con el mismo saneador que el guardado) y el botón (solo si el enlace es válido) del formulario tal cual está, guardado o no. El botón no es un enlace: se muestra a dónde iría. Es un dibujo hecho por el panel, no el componente Vue del sitio: no ejecuta disparadores ni frecuencia, no cuenta ni guarda memoria.
 
 **Lo que sigue siendo posible**: como la ruta es pública y los contadores son anónimos, nada impide que alguien los infle o los desvirtúe. Con los límites, una dirección puede sumar a lo sumo unos 30 eventos por minuto (5 por ventana y evento); con varias direcciones, o un cliente que reenvíe peticiones, cualquier número. Tampoco se puede distinguir una visita real de un script que cuente `shown`, ni una persona que abre muchas pestañas. Por eso las cifras son orientativas (para comparar ventanas y ver tendencias), no una auditoría. Cuando una ventana se retira y vuelve a abrirse en la misma página (el banner de cookies vuelve a preguntar), `shown` se cuenta una sola vez.
+
+### Política de privacidad
+
+Lo que la política de privacidad del sitio dice de las ventanas emergentes está en `src/Infrastructure/Legal/AnnouncementsPolicyPieces.php` (contrato del core `docs/modules/privacy-policy-pieces.md`), solo en castellano y sin `lang/`. **Si cambia qué datos se guardan, cuánto tiempo o quién los ve, hay que repasar ese texto en el mismo cambio.** `tests/Feature/Legal/PrivacyPolicyPiecesTest.php` compara sus frases con lo que hace el código.
 
 ### Analítica de uso
 
